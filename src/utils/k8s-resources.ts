@@ -1,4 +1,4 @@
-import { K8sModel } from '@openshift-console/dynamic-plugin-sdk';
+import type { K8sModel } from '@openshift-console/dynamic-plugin-sdk';
 
 /** Cluster-scoped OpenShift Console banner / notification. */
 export const ConsoleNotificationModel: K8sModel = {
@@ -21,6 +21,7 @@ export type ConsoleNotificationKind = {
     name: string;
     uid?: string;
     resourceVersion?: string;
+    labels?: Record<string, string>;
   };
   spec: {
     text: string;
@@ -36,6 +37,31 @@ export type ConsoleNotificationKind = {
 
 /** Product identity for a banner we create — not a lab name. */
 export const OCT_BANNER_NAME = 'oct-banner';
+
+/** Label on every object this tool creates (OCT extension standard). */
+export const OCT_EXTENSION_LABEL = 'communitytools.io/extension';
+export const OCT_EXTENSION_ID = 'oct-banner';
+
+type Labelled = { metadata?: { name?: string; labels?: Record<string, string> } };
+
+/** True when the object carries this tool's extension label. */
+export function hasToolLabel(obj: Labelled | null | undefined): boolean {
+  return obj?.metadata?.labels?.[OCT_EXTENSION_LABEL] === OCT_EXTENSION_ID;
+}
+
+/** Labels with this tool's extension label added (existing labels kept). */
+export function withToolLabel(labels?: Record<string, string>): Record<string, string> {
+  return { ...labels, [OCT_EXTENSION_LABEL]: OCT_EXTENSION_ID };
+}
+
+/**
+ * A notification this tool may edit or remove: it carries the label, or it is
+ * named `oct-banner`. Versions before the label only ever created that name,
+ * so the name rule keeps their banners manageable; editing one adds the label.
+ */
+export function isOwnNotification(n: ConsoleNotificationKind): boolean {
+  return hasToolLabel(n) || n.metadata?.name === OCT_BANNER_NAME;
+}
 
 export const DEFAULT_BANNER_BG = '#0088ce';
 export const DEFAULT_BANNER_FG = '#ffffff';
@@ -60,9 +86,4 @@ export function isForbiddenError(err: unknown): boolean {
   if (code === 403) return true;
   const msg = getK8sErrorMessage(err).toLowerCase();
   return msg.includes('forbidden') || msg.includes('cannot list resource');
-}
-
-export function isTopBanner(n: ConsoleNotificationKind): boolean {
-  const loc = n.spec?.location || 'BannerTop';
-  return loc === 'BannerTop' || loc === 'BannerTopBottom';
 }

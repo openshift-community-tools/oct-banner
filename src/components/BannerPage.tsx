@@ -47,7 +47,8 @@ import {
   OCT_BANNER_NAME,
   getK8sErrorMessage,
   isForbiddenError,
-  isTopBanner,
+  isOwnNotification,
+  withToolLabel,
 } from '../utils/k8s-resources';
 import dashboardLogger from '../utils/logger';
 import CommunityDisclaimer from './CommunityDisclaimer';
@@ -106,7 +107,9 @@ const BannerPage: FC = () => {
     () => ((list || []) as ConsoleNotificationKind[]).filter((n) => n?.metadata?.name),
     [list],
   );
-  const topBanners = useMemo(() => banners.filter(isTopBanner), [banners]);
+  // Only notifications this tool created can be edited or removed; others are shown read-only.
+  const ownBanners = useMemo(() => banners.filter(isOwnNotification), [banners]);
+  const otherBanners = useMemo(() => banners.filter((n) => !isOwnNotification(n)), [banners]);
 
   const [selectedName, setSelectedName] = useState('');
   const [activeTab, setActiveTab] = useState(0);
@@ -120,16 +123,16 @@ const BannerPage: FC = () => {
 
   const selected = useMemo(() => {
     if (selectedName) {
-      return topBanners.find((n) => n.metadata.name === selectedName) || null;
+      return ownBanners.find((n) => n.metadata.name === selectedName) || null;
     }
-    return topBanners[0] || null;
-  }, [selectedName, topBanners]);
+    return ownBanners[0] || null;
+  }, [selectedName, ownBanners]);
 
   useEffect(() => {
     if (!loaded) return;
     const current = selectedName
-      ? topBanners.find((n) => n.metadata.name === selectedName)
-      : topBanners[0];
+      ? ownBanners.find((n) => n.metadata.name === selectedName)
+      : ownBanners[0];
     const name = current?.metadata.name || '';
     if (name === hydratedFor && name !== '') return;
     if (!current) {
@@ -144,7 +147,7 @@ const BannerPage: FC = () => {
     setBg(current.spec?.backgroundColor || DEFAULT_BANNER_BG);
     setFg(current.spec?.color || DEFAULT_BANNER_FG);
     setHydratedFor(current.metadata.name);
-  }, [loaded, topBanners, selectedName, hydratedFor]);
+  }, [loaded, ownBanners, selectedName, hydratedFor]);
 
   const onSelectBanner = (name: string) => {
     setSelectedName(name);
@@ -161,6 +164,8 @@ const BannerPage: FC = () => {
       if (selected) {
         const next: ConsoleNotificationKind = {
           ...selected,
+          // Adds the label to banners made before it existed.
+          metadata: { ...selected.metadata, labels: withToolLabel(selected.metadata.labels) },
           spec: {
             ...selected.spec,
             text: trimmed,
@@ -175,7 +180,7 @@ const BannerPage: FC = () => {
         const created: ConsoleNotificationKind = {
           apiVersion: 'console.openshift.io/v1',
           kind: 'ConsoleNotification',
-          metadata: { name: OCT_BANNER_NAME },
+          metadata: { name: OCT_BANNER_NAME, labels: withToolLabel() },
           spec: {
             text: trimmed,
             location: 'BannerTop',
@@ -278,11 +283,11 @@ const BannerPage: FC = () => {
                 <Card>
                   <CardTitle>{t('Current banner')}</CardTitle>
                   <CardBody>
-                    {topBanners.length === 0 ? (
-                      <p>{t('No console banner is set.')}</p>
+                    {ownBanners.length === 0 ? (
+                      <p>{t('No banner from this tool is set. Apply creates one named {{name}}.', { name: OCT_BANNER_NAME })}</p>
                     ) : (
                       <Stack hasGutter>
-                        {topBanners.length > 1 ? (
+                        {ownBanners.length > 1 ? (
                           <FormGroup label={t('Select banner')} fieldId="bn-select">
                             <FormSelect
                               id="bn-select"
@@ -290,13 +295,13 @@ const BannerPage: FC = () => {
                               onChange={(_e, v) => onSelectBanner(v)}
                               aria-label={t('Select banner')}
                             >
-                              {topBanners.map((n) => (
+                              {ownBanners.map((n) => (
                                 <FormSelectOption key={n.metadata.name} value={n.metadata.name} label={n.metadata.name} />
                               ))}
                             </FormSelect>
                             <FormHelperText>
                               <HelperText>
-                                <HelperTextItem>{t('More than one top banner exists. Choose which one to edit.')}</HelperTextItem>
+                                <HelperTextItem>{t('More than one banner from this tool exists. Choose which one to edit.')}</HelperTextItem>
                               </HelperText>
                             </FormHelperText>
                           </FormGroup>
@@ -344,6 +349,40 @@ const BannerPage: FC = () => {
                   </CardBody>
                 </Card>
               </StackItem>
+              {otherBanners.length > 0 ? (
+                <StackItem>
+                  <Card>
+                    <CardTitle>{t('Other banners')}</CardTitle>
+                    <CardBody>
+                      <Stack hasGutter>
+                        <p>
+                          {t('These console notifications were not created by this tool, so they are read-only here. Change them with the ConsoleNotification resource in the console or with oc.')}
+                        </p>
+                        {otherBanners.map((n) => (
+                          <Stack key={n.metadata.name} hasGutter>
+                            <BannerPreview
+                              text={n.spec?.text || ''}
+                              color={n.spec?.color || DEFAULT_BANNER_FG}
+                              backgroundColor={n.spec?.backgroundColor || DEFAULT_BANNER_BG}
+                              emptyLabel={t('Enter banner text')}
+                            />
+                            <DescriptionList isHorizontal isCompact>
+                              <DescriptionListGroup>
+                                <DescriptionListTerm>{t('Name')}</DescriptionListTerm>
+                                <DescriptionListDescription>{n.metadata.name}</DescriptionListDescription>
+                              </DescriptionListGroup>
+                              <DescriptionListGroup>
+                                <DescriptionListTerm>{t('Location')}</DescriptionListTerm>
+                                <DescriptionListDescription>{locationLabel(n.spec?.location, t)}</DescriptionListDescription>
+                              </DescriptionListGroup>
+                            </DescriptionList>
+                          </Stack>
+                        ))}
+                      </Stack>
+                    </CardBody>
+                  </Card>
+                </StackItem>
+              ) : null}
               <StackItem>
                 <Card>
                   <CardTitle>{t('Edit banner')}</CardTitle>

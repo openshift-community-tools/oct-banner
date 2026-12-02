@@ -20,13 +20,21 @@ import {
 } from '@patternfly/react-core';
 import dashboardLogger from '../utils/logger';
 import { getK8sErrorMessage } from '../utils/k8s-resources';
+import {
+  CONFIGMAP_NS,
+  ConfigMapResource,
+  ConsoleOperatorConfig,
+  LOGO_CONFIGMAP_NAME,
+  Patch,
+  isOwnLogoName,
+  isPatchTestFailure,
+  logoConfigMap,
+  resetBrandingPatches,
+} from '../utils/branding';
 import './banner.css';
 
 const I18N = 'plugin__oct-banner';
 const LOG = 'BRANDING';
-
-const CONFIGMAP_NS = 'openshift-config';
-const LOGO_CONFIGMAP_NAME = 'custom-console-logo';
 
 const CONSOLE_OPERATOR_URL = '/api/kubernetes/apis/operator.openshift.io/v1/consoles/cluster';
 const CONFIGMAPS_BASE = `/api/kubernetes/api/v1/namespaces/${CONFIGMAP_NS}/configmaps`;
@@ -35,33 +43,6 @@ const LOGO_CM_URL = `${CONFIGMAPS_BASE}/${LOGO_CONFIGMAP_NAME}`;
 const MAX_FILE_SIZE = 1024 * 1024; // 1 MB
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
 const ACCEPTED_EXTENSIONS = '.png,.jpg,.jpeg,.svg';
-
-interface K8sMetadata {
-  name?: string;
-  namespace?: string;
-  resourceVersion?: string;
-  uid?: string;
-}
-
-interface ConsoleOperatorConfig {
-  apiVersion?: string;
-  kind?: string;
-  metadata?: K8sMetadata;
-  spec?: {
-    customization?: {
-      customLogoFile?: { name: string; key: string };
-      customProductName?: string;
-    };
-  };
-}
-
-interface ConfigMapResource {
-  apiVersion?: string;
-  kind?: string;
-  metadata?: K8sMetadata;
-  data?: Record<string, string>;
-  binaryData?: Record<string, string>;
-}
 
 async function k8sFetchJSON<T = unknown>(url: string, init?: RequestInit): Promise<T> {
   const resp = await consoleFetch(url, init);
@@ -76,8 +57,6 @@ async function k8sFetchJSON<T = unknown>(url: string, init?: RequestInit): Promi
   if (resp.status === 204) return {} as T;
   return (await resp.json()) as T;
 }
-
-type Patch = { op: string; path: string; value?: unknown };
 
 function mimeForKey(key: string): string {
   const k = key.toLowerCase();
@@ -111,7 +90,7 @@ const ConsoleBranding: FC = () => {
 
   const [saving, setSaving] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [status, setStatus] = useState<{ variant: 'success' | 'danger' | 'info'; msg: string } | null>(null);
+  const [status, setStatus] = useState<{ variant: 'success' | 'danger' | 'warning' | 'info'; msg: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   /* ── load Console operator CR and current logo ── */
@@ -282,13 +261,6 @@ const ConsoleBranding: FC = () => {
       const logoKey = hasLogoUpload ? `logo.${extensionForMime(uploadedMime)}` : undefined;
 
       if (hasLogoUpload && logoKey) {
-        const cmData: ConfigMapResource = {
-          apiVersion: 'v1',
-          kind: 'ConfigMap',
-          metadata: { name: LOGO_CONFIGMAP_NAME, namespace: CONFIGMAP_NS },
-          binaryData: { [logoKey]: uploadedBase64 },
-        };
-
         let existing: ConfigMapResource | null = null;
         try {
           existing = await k8sFetchJSON<ConfigMapResource>(LOGO_CM_URL);
@@ -296,11 +268,9 @@ const ConsoleBranding: FC = () => {
           /* ConfigMap does not exist yet */
         }
 
+        // custom-console-logo is the tool's own by name; the label is informational.
+        const cmData = logoConfigMap(logoKey, uploadedBase64, existing);
         if (existing?.metadata?.resourceVersion) {
-          cmData.metadata = {
-            ...cmData.metadata,
-            resourceVersion: existing.metadata.resourceVersion,
-          };
           await k8sFetchJSON(LOGO_CM_URL, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
@@ -371,44 +341,74 @@ const ConsoleBranding: FC = () => {
     setResetting(true);
     setStatus(null);
     try {
-      if (consoleConfig) {
-        const patches: Patch[] = [];
-        if (consoleConfig.spec?.customization?.customLogoFile) {
-          patches.push({ op: 'remove', path: '/spec/customization/customLogoFile' });
-        }
-        if (consoleConfig.spec?.customization?.customProductName) {
-          patches.push({ op: 'remove', path: '/spec/customization/customProductName' });
-        }
-        if (patches.length > 0) {
-          await k8sFetchJSON(CONSOLE_OPERATOR_URL, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json-patch+json' },
-            body: JSON.stringify(patches),
+      const patches = resetBrandingPatches(consoleConfig?.spec?.customization);
+      if (patches.length > 0) {
+        await k8sFetchJSON(CONSOLE_OPERATOR_URL, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json-patch+json' },
+          body: JSON.stringify(patches),
+        });
+        dashboardLogger.info(LOG, 'Reset Console branding to defaults');
+      }
+
+      // custom-console-logo is the tool's own by name (older versions created it
+      // unlabelled), so delete it whether or not it carries the label.
+      let cm: ConfigMapResource | null = null;
+      try {
+        cm = await k8sFetchJSON<ConfigMapResource>(LOGO_CM_URL);
+      } catch {
+        /* ConfigMap does not exist */
+      }
+      if (cm) {
+        try {
+          await k8sFetchJSON(LOGO_CM_URL, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              apiVersion: 'v1',
+              kind: 'DeleteOptions',
+              preconditions: { resourceVersion: cm.metadata?.resourceVersion },
+            }),
           });
-          dashboardLogger.info(LOG, 'Reset Console branding to defaults');
+          dashboardLogger.info(LOG, 'Deleted logo ConfigMap');
+        } catch (delErr) {
+          dashboardLogger.warn(LOG, 'Could not delete logo ConfigMap', getK8sErrorMessage(delErr));
         }
       }
 
-      try {
-        await consoleFetch(LOGO_CM_URL, { method: 'DELETE' });
-        dashboardLogger.info(LOG, 'Deleted logo ConfigMap');
-      } catch {
-        dashboardLogger.warn(LOG, 'Could not delete logo ConfigMap (may not exist)');
+      // A logo that points at another ConfigMap was set by someone else: left in place.
+      const foreignLogo = consoleConfig?.spec?.customization?.customLogoFile?.name;
+      const keptForeignLogo = !!foreignLogo && !isOwnLogoName(foreignLogo);
+      if (keptForeignLogo) {
+        dashboardLogger.info(LOG, 'Logo not set by this tool; left in place');
       }
 
       setStatus({
         variant: 'success',
-        msg: t('Console branding reset to defaults. Refresh the page to see the changes.'),
+        msg: keptForeignLogo
+          ? t('Console branding reset. The logo from ConfigMap "{{name}}" was not set by this tool and was left in place. Refresh the page to see the changes.', {
+            name: foreignLogo,
+          })
+          : t('Console branding reset to defaults. Refresh the page to see the changes.'),
       });
       clearUpload();
       setProductNameInput('');
       await loadConsoleConfig();
     } catch (err) {
       dashboardLogger.error(LOG, 'Reset branding failed', getK8sErrorMessage(err));
-      setStatus({
-        variant: 'danger',
-        msg: `${t('Could not reset branding.')} ${getK8sErrorMessage(err)}`,
-      });
+      if (isPatchTestFailure(err)) {
+        // Nothing was changed: the logo reference no longer points at this tool's ConfigMap.
+        setStatus({
+          variant: 'warning',
+          msg: t('Nothing was reset: someone changed the console logo after this page loaded. Check the current branding below and try again.'),
+        });
+        await loadConsoleConfig().catch(() => undefined);
+      } else {
+        setStatus({
+          variant: 'danger',
+          msg: `${t('Could not reset branding.')} ${getK8sErrorMessage(err)}`,
+        });
+      }
     } finally {
       setResetting(false);
     }

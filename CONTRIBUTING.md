@@ -13,7 +13,7 @@ Requirements: Node.js 20 and Corepack (it provides the Yarn version pinned in
 ```bash
 corepack enable
 yarn install
-yarn verify    # type check, translation keys, repository rules, production build
+yarn verify    # type check, translation keys, repository rules, unit tests, production build
 ```
 
 The same checks run in GitHub Actions on every pull request. A pull request
@@ -67,7 +67,7 @@ you changed). A maintainer tests it before the release.
   StorageClasses, cluster URLs or tokens in code or docs. Read live cluster state
   and let the user choose.
 - Banner changes cluster-wide `ConsoleNotification` objects and the console branding ConfigMap with the signed-in user's credentials. Never add a ServiceAccount with cluster permissions for this.
-- Only change or remove the notification the user selected.
+- Only change or remove the notification the user selected, and only notifications this tool created (labelled `communitytools.io/extension: oct-banner`, or the older unlabelled `oct-banner`). Label everything the tool creates.
 - **Wording:** this is a community project; do not describe it as official Red Hat software.
 - [AGENTS.md](AGENTS.md) describes the design in detail. It is also the guide
   for AI coding assistants, which are welcome; please review what they produce.
