@@ -9,23 +9,24 @@ This repository is the **Banner** ConsolePlugin: show and customize the OpenShif
 | | Value |
 | --- | --- |
 | Plugin ID / ConsolePlugin / `package.json` `consolePlugin.name` | **`oct-banner`** |
-| Image | `quay.io/<org>/oct-banner:1.1.0-ocp4.22` (`<semver>-ocp<major.minor>`) |
+| Image | `quay.io/<org>/oct-banner:1.2.0-ocp4.22` (`<semver>-ocp<major.minor>`) |
 | i18n | `plugin__oct-banner` |
 | Route | `/community-tools/management/banner` |
 
 Display name is **Banner**. No PVC or discovery sidecar.
 
-**Current version:** `1.1.0` (package.json / consolePlugin.version).
+**Current version:** `1.2.0` (package.json / consolePlugin.version).
 
 ## What this plugin owns
 
-- Read and update cluster-scoped `ConsoleNotification` objects (`console.openshift.io/v1`)
-- Show the current top banner (text and colors) from the live cluster
-- Apply new text / background / text color; create `oct-banner` only when none exists
-- Remove the selected notification
-- **Console Branding** (v1.1.0) — upload a custom logo (base64 data-URI stored in an `oct-banner-branding` ConfigMap) and set the product name displayed in the Console masthead
+- Read cluster-scoped `ConsoleNotification` objects (`console.openshift.io/v1`)
+- Edit and remove only its own notifications: those labelled `communitytools.io/extension: oct-banner`, plus the unlabelled `oct-banner` that versions before the label created (editing it adds the label). Other notifications are shown read-only.
+- Apply new text / background / text color; create a labelled `oct-banner` when the tool has no banner yet
+- **Console Branding** (v1.1.0) — upload a custom logo to the `custom-console-logo` ConfigMap in `openshift-config` (labelled `communitytools.io/extension: oct-banner` on create or update) and set the product name; both are referenced from `spec.customization` (`customLogoFile`, `customProductName`) of `consoles.operator.openshift.io/cluster`. The tool owns `custom-console-logo` **by name**, labelled or not (older versions created it unlabelled): upload overwrites it and **Reset** deletes it. Reset removes only those two fields, and `customLogoFile` only when it points at `custom-console-logo`; a logo from any other ConfigMap is someone else's and is left in place. The reset JSON patch starts with a `test` op on `customLogoFile/name`, so a logo reference changed after the page loaded makes the whole patch fail (422, `isPatchTestFailure`): nothing is reset, the page says so and reloads.
 
 Uses the signed-in user's console credentials (Console SDK). No extra ServiceAccount.
+
+Upgrade notes for 1.2.0 are in the README (**Upgrade notes**).
 
 ## OpenShift and extension versions
 
@@ -44,7 +45,7 @@ Never bake in lab banner text, colors, hostnames, StorageClasses, or similar. Lo
 
 ## Catalog tile
 
-Storefront `catalog/community.yaml`: `metadata.name: oct-banner`, `consolePlugin: oct-banner`, `spec.href: /community-tools/management/banner`, `category: management`. **Do not list `versions[]` until the combined public image tag exists.** Copy `catalog-tool.yaml` into the storefront PR after publish.
+The catalog entry lives only in the storefront: [`catalog/community.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/community.yaml) (`metadata.name: oct-banner`), with the bundle in `catalog/deploy/oct-banner.yaml`. Keep `deploy/install.yaml` here identical to that bundle. Objects the page creates or patches are declared in the entry's `spec.security`; update it when that changes. **Do not list `versions[]` until the combined public image tag exists.**
 
 ## Add must go Ready
 
@@ -58,7 +59,7 @@ Import from `@patternfly/react-core` ^6. Do **not** import PatternFly CSS. Prefi
 
 ```bash
 yarn install
-yarn verify   # ts-check, check-i18n, check-repo, build (same as CI)
+yarn verify   # ts-check, check-i18n, check-repo, unit tests (vitest), build (same as CI)
 ```
 
 `yarn check-i18n --fix` adds missing translation keys. Contributor workflow and the maintainer-only release steps: [CONTRIBUTING.md](CONTRIBUTING.md).

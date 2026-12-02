@@ -1,6 +1,6 @@
 {
   "name": "oct-banner",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Community project. Banner Console plugin. Not officially supported by Red Hat.",
   "private": true,
   "license": "Apache-2.0",
@@ -10,10 +10,11 @@
     "build-dev": "yarn clean && yarn webpack",
     "start": "yarn webpack serve",
     "ts-check": "tsc --noEmit",
+    "test": "vitest run",
     "webpack": "webpack --config webpack.config.js",
     "check-i18n": "node scripts/check-i18n.mjs",
     "check-repo": "bash scripts/check-repo.sh",
-    "verify": "yarn ts-check && yarn check-i18n && yarn check-repo && yarn build"
+    "verify": "yarn ts-check && yarn check-i18n && yarn check-repo && yarn test && yarn build"
   },
   "devDependencies": {
     "@openshift-console/dynamic-plugin-sdk": "4.21.0",
@@ -34,13 +35,14 @@
     "style-loader": "^3.3.4",
     "ts-loader": "^9.5.1",
     "typescript": "^5.3.3",
+    "vitest": "^3.2.4",
     "webpack": "^5.90.3",
     "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^5.0.4"
   },
   "consolePlugin": {
     "name": "oct-banner",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "displayName": "Banner",
     "description": "Community project. Set the OpenShift Console top banner text and color. Not officially supported by Red Hat.",
     "exposedModules": {

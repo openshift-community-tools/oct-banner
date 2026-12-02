@@ -5,7 +5,6 @@
   "Management": "Management",
   "Set the text and colors of the OpenShift Console banner at the top of every page. Changes apply cluster-wide.": "Set the text and colors of the OpenShift Console banner at the top of every page. Changes apply cluster-wide.",
   "Current banner": "Current banner",
-  "No console banner is set.": "No console banner is set.",
   "Name": "Name",
   "Location": "Location",
   "Text": "Text",
@@ -20,7 +19,6 @@
   "Apply": "Apply",
   "Remove banner": "Remove banner",
   "Select banner": "Select banner",
-  "More than one top banner exists. Choose which one to edit.": "More than one top banner exists. Choose which one to edit.",
   "You do not have permission to read ConsoleNotification objects.": "You do not have permission to read ConsoleNotification objects.",
   "Could not load console banners.": "Could not load console banners.",
   "Could not save the banner.": "Could not save the banner.",
@@ -64,5 +62,11 @@
   "Custom product name": "Custom product name",
   "e.g. My OpenShift": "e.g. My OpenShift",
   "Changes the product name in the console header. Leave empty to use the default.": "Changes the product name in the console header. Leave empty to use the default.",
-  "Reset to default": "Reset to default"
+  "Reset to default": "Reset to default",
+  "No banner from this tool is set. Apply creates one named {{name}}.": "No banner from this tool is set. Apply creates one named {{name}}.",
+  "More than one banner from this tool exists. Choose which one to edit.": "More than one banner from this tool exists. Choose which one to edit.",
+  "Other banners": "Other banners",
+  "These console notifications were not created by this tool, so they are read-only here. Change them with the ConsoleNotification resource in the console or with oc.": "These console notifications were not created by this tool, so they are read-only here. Change them with the ConsoleNotification resource in the console or with oc.",
+  "Console branding reset. The logo from ConfigMap \"{{name}}\" was not set by this tool and was left in place. Refresh the page to see the changes.": "Console branding reset. The logo from ConfigMap \"{{name}}\" was not set by this tool and was left in place. Refresh the page to see the changes.",
+  "Nothing was reset: someone changed the console logo after this page loaded. Check the current branding below and try again.": "Nothing was reset: someone changed the console logo after this page loaded. Check the current branding below and try again."
 }
