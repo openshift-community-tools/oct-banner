@@ -4,6 +4,14 @@ This is **OpenShift Community Tools (OCT)**, a **community project**, not an off
 
 This repository is the **Banner** ConsolePlugin: show and customize the OpenShift Console banner, logo, and branding. Change text, colors, and console appearance. It is **not** the OCT storefront. Catalog hubs live in `oct-storefront`.
 
+## How this module fits OCT
+
+This repository is an OCT extension. Build and release it as the guide says: **[Building an OCT extension](https://github.com/openshift-community-tools/oct-storefront/blob/main/docs/extension-standard.md)** (oct-storefront `docs/extension-standard.md`). When this file and the guide disagree, the guide wins; fix this file. The exception: released identifiers (routes, proxy aliases, ports, Service and ServiceAccount names) stay as they are, even where they differ from the guide's conventions.
+
+- **Shape:** plugin-only. The page does its work in the browser with the signed-in user's own permissions (console SDK); no backend, no companions.
+- **Catalog entry:** oct-storefront `catalog/tools/oct-banner.yaml`. After editing it, run `python3 scripts/gen-catalog.py` there; `catalog/community.yaml` is generated from the tool files and never edited by hand.
+- **Current release model:** plugin-only rows (no manifest of their own). The storefront installs them from its bundled plugin manifest, `catalog/deploy/oct-banner.yaml` (`deploy/install.yaml` here is the same file), and sets the row's image on the plugin Deployment. A release is the two image tags, the `v<x.y.z>` tag and a catalog pull request with two rows ([guide, 3.7](https://github.com/openshift-community-tools/oct-storefront/blob/main/docs/extension-standard.md#37-release-images-bundle-tag-catalog-pull-request)); in that pull request also bump the plugin image in `catalog/deploy/oct-banner.yaml`, which `scripts/validate-catalog.sh` checks against the newest row. No storefront release is needed. A change to the manifests themselves (not only the image) changes that file, and reaches clusters only with a storefront release.
+
 ## Identifiers
 
 | | Value |
@@ -45,7 +53,7 @@ Never bake in lab banner text, colors, hostnames, StorageClasses, or similar. Lo
 
 ## Catalog tile
 
-The catalog entry lives only in the storefront: [`catalog/community.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/community.yaml) (`metadata.name: oct-banner`), with the bundle in `catalog/deploy/oct-banner.yaml`. Keep `deploy/install.yaml` here identical to that bundle. Objects the page creates or patches are declared in the entry's `spec.security`; update it when that changes. **Do not list `versions[]` until the combined public image tag exists.**
+The catalog entry lives only in the storefront: [`catalog/tools/oct-banner.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/tools/oct-banner.yaml) (`metadata.name: oct-banner`; run `scripts/gen-catalog.py` after editing it), with the bundled plugin manifest in `catalog/deploy/oct-banner.yaml`. Keep `deploy/install.yaml` here identical to that bundle. Objects the page creates or patches are declared in the entry's `spec.security`; update it when that changes. **Do not list `versions[]` until the combined public image tag exists.**
 
 ## Add must go Ready
 

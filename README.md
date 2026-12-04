@@ -57,7 +57,7 @@ yarn build
 
 ## Catalog
 
-The catalog entry lives in the storefront, in [`catalog/community.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/community.yaml) (`oct-banner`), with the bundle in `catalog/deploy/oct-banner.yaml`. `deploy/install.yaml` here is kept identical to that bundle. Never catalog a (version, OpenShift minor) row unless that exact tag is public.
+The catalog entry lives in the storefront, in [`catalog/tools/oct-banner.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/tools/oct-banner.yaml), with the bundled plugin manifest in `catalog/deploy/oct-banner.yaml`. `deploy/install.yaml` here is kept identical to that bundle. Never catalog a (version, OpenShift minor) row unless that exact tag is public.
 
 ## Deploy
 
