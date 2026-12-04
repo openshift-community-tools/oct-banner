@@ -5,7 +5,7 @@
 Standalone OpenShift Console plugin that shows and customizes the OpenShift Console banner, logo, and branding. Change text, colors, and console appearance. It reads and writes `ConsoleNotification` (`console.openshift.io/v1`).
 
 - **Plugin ID:** `oct-banner`
-- **Image:** `quay.io/<org>/oct-banner:1.2.0-ocp4.22` and `:1.2.0-ocp4.21` (`<semver>-ocp<major.minor>`; always publish both minors)
+- **Image:** `quay.io/<org>/oct-banner:1.2.1-ocp4.22` and `:1.2.1-ocp4.21` (`<semver>-ocp<major.minor>`; always publish both minors)
 - **Route:** `/community-tools/management/banner`
 - **Git branch:** `main` / optional `ocp-4.22` when PF/API differ
 
@@ -57,7 +57,7 @@ yarn build
 
 ## Catalog
 
-The catalog entry lives in the storefront, in [`catalog/tools/oct-banner.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/tools/oct-banner.yaml), with the bundled plugin manifest in `catalog/deploy/oct-banner.yaml`. `deploy/install.yaml` here is kept identical to that bundle. Never catalog a (version, OpenShift minor) row unless that exact tag is public.
+The catalog entry lives in the storefront, in [`catalog/tools/oct-banner.yaml`](https://github.com/openshift-community-tools/oct-storefront/blob/main/catalog/tools/oct-banner.yaml), and each release from 1.2.1 on publishes its own install bundle, `deploy/bundle.yaml`, rendered from `deploy/install.yaml` with the image pinned by digest (AGENTS.md, "Releasing"). The storefront's bundled `catalog/deploy/oct-banner.yaml` stays at 1.2.0 for the older rows. Never catalog a (version, OpenShift minor) row unless that exact tag is public.
 
 ## Deploy
 
