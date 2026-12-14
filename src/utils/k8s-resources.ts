@@ -77,6 +77,9 @@ export function getK8sErrorMessage(err: unknown): string {
 }
 
 export function getK8sErrorCode(err: unknown): number | undefined {
+  // useK8sWatchResource reports "no error" as undefined on newer consoles (OpenShift 5.0), so callers
+  // may pass undefined or null here during render.
+  if (!err || typeof err !== 'object') return undefined;
   const obj = err as { json?: { code?: number }; status?: number; code?: number };
   return obj.json?.code ?? obj.status ?? obj.code;
 }

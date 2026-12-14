@@ -17,13 +17,13 @@ This repository is an OCT extension. Build and release it as the guide says: **[
 | | Value |
 | --- | --- |
 | Plugin ID / ConsolePlugin / `package.json` `consolePlugin.name` | **`oct-banner`** |
-| Image | `quay.io/<org>/oct-banner:1.2.1-ocp4.22` (`<semver>-ocp<major.minor>`) |
+| Image | `quay.io/<org>/oct-banner:1.2.2-ocp4.22` (`<semver>-ocp<major.minor>`) |
 | i18n | `plugin__oct-banner` |
 | Route | `/community-tools/management/banner` |
 
 Display name is **Banner**. No PVC or discovery sidecar.
 
-**Current version:** `1.2.1` (package.json / consolePlugin.version).
+**Current version:** `1.2.2` (package.json / consolePlugin.version).
 
 ## What this plugin owns
 
