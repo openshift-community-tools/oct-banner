@@ -5,7 +5,7 @@
 Standalone OpenShift Console plugin that shows and customizes the OpenShift Console banner, logo, and branding. Change text, colors, and console appearance. It reads and writes `ConsoleNotification` (`console.openshift.io/v1`).
 
 - **Plugin ID:** `oct-banner`
-- **Image:** `quay.io/<org>/oct-banner:1.2.1-ocp4.22` and `:1.2.1-ocp4.21` (`<semver>-ocp<major.minor>`; always publish both minors)
+- **Image:** `quay.io/<org>/oct-banner:1.2.2-ocp4.22` and `:1.2.2-ocp4.21` (`<semver>-ocp<major.minor>`; always publish both minors)
 - **Route:** `/community-tools/management/banner`
 - **Git branch:** `main` / optional `ocp-4.22` when PF/API differ
 
@@ -36,6 +36,10 @@ A new **Console Branding** card lets you:
 The tool owns `custom-console-logo` by name, labelled or not: uploading overwrites it and Reset deletes it. Don't use that name for a logo you manage yourself. A logo that points at any other ConfigMap was set outside the tool; Reset leaves it in place, and uploading a new logo only switches the reference to the tool's ConfigMap.
 
 ## Upgrade notes
+
+Changes in 1.2.2:
+
+- **The page opens on OpenShift 5.0.** On OpenShift 5.0 the Banner page crashed with "Cannot read properties of undefined (reading 'json')": the console now reports "no error" from a resource watch as `undefined`, and the page read an error code from it. Nothing else changes.
 
 Changes in 1.2.0:
 

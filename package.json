@@ -1,6 +1,6 @@
 {
   "name": "oct-banner",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Community project. Banner Console plugin. Not officially supported by Red Hat.",
   "private": true,
   "license": "Apache-2.0",
@@ -42,7 +42,7 @@
   },
   "consolePlugin": {
     "name": "oct-banner",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "displayName": "Banner",
     "description": "Community project. Set the OpenShift Console top banner text and color. Not officially supported by Red Hat.",
     "exposedModules": {

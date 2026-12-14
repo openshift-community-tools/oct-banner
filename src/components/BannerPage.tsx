@@ -228,7 +228,7 @@ const BannerPage: FC = () => {
   };
 
   const loadFailed = Boolean(loadError);
-  const forbidden = isForbiddenError(loadError);
+  const forbidden = loadFailed && isForbiddenError(loadError);
 
   return (
     <>
