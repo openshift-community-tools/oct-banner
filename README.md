@@ -50,7 +50,7 @@ Changes in 1.2.0:
 
 See [CONTRIBUTING.md](CONTRIBUTING.md): setup, `yarn verify`, testing on your own cluster, the project rules and what maintainers do at release.
 
-Do **not** hardcode environment-specific values (banner copy, lab hostnames, StorageClasses, networks). Read the live `ConsoleNotification`. Agents: `.cursor/rules/oct-no-env-hardcoding.mdc`.
+Do **not** hardcode environment-specific values (banner copy, lab hostnames, StorageClasses, networks). Read the live `ConsoleNotification`. See the guide's rule ([8.6](https://github.com/openshift-community-tools/oct-storefront/blob/main/docs/extension-standard.md#86-no-environment-hardcoding)).
 
 ## Build
 
