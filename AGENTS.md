@@ -49,7 +49,7 @@ This plugin **does not** register the Community Tools section or hubs. Open from
 
 ## No environment-specific hardcoding
 
-Never bake in lab banner text, colors, hostnames, StorageClasses, or similar. Load `ConsoleNotification` from the cluster. Optional create name is `oct-banner` (product identity). Default colors `#0088ce` / `#ffffff` are OpenShift Console examples, not a lab name. See `.cursor/rules/oct-no-env-hardcoding.mdc`.
+Never bake in lab banner text, colors, hostnames, StorageClasses, or similar. Load `ConsoleNotification` from the cluster. Optional create name is `oct-banner` (product identity). Default colors `#0088ce` / `#ffffff` are OpenShift Console examples, not a lab name. See the guide's rule ([8.6](https://github.com/openshift-community-tools/oct-storefront/blob/main/docs/extension-standard.md#86-no-environment-hardcoding)).
 
 ## Catalog tile
 
